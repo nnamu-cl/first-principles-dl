@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "principia"
+version = "0.1.0"
+description = "What neural networks represent, how they learn, why they generalize: every claim reproduced and tested."
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "matplotlib>=3.7", "torch>=2.2", "torchvision>=0.17"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "phase1: building blocks (Lec. 1)",
+  "phase2: the problem of learning (Lec. 2)",
+  "phase3: approximation (Lec. 3, part 1)",
+  "phase4: generalization (Lec. 3, part 2)",
+  "phase5: regularization and grokking (Lec. 3, part 3)",
+]

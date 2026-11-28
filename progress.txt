@@ -1,0 +1,2 @@
+# Add a line per finished phase (phase1 ... phase5). CI enforces only the phases listed here.
+# phase1
