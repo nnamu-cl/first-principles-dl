@@ -1,4 +1,4 @@
-"""Phase 2 experiment: MSE vs Gaussian NLL with learned variance on heteroscedastic data (UDL 5.3).
+"""Experiment: MSE vs Gaussian NLL with learned variance on heteroscedastic data (UDL 5.3).
 
 Same network body, two objectives:
   (a) MSE                    -> predicts the mean only; any error bar has to be a single global sigma
@@ -80,6 +80,9 @@ def main():
         ax.plot(xs, m, "k"); ax.fill_between(xs, m - 1.645 * ss, m + 1.645 * ss, alpha=0.3)
         ax.set_title(f"{name}: 90% interval, coverage {res[name]['coverage'][0.9]:.3f} overall, "
                      f"{res[name]['coverage90_low_noise_region']:.2f}/{res[name]['coverage90_high_noise_region']:.2f} low/high-noise", fontsize=8)
+    for ax in axes:
+        ax.set_xlabel("x")
+    axes[0].set_ylabel("y")
     savefig(fig, "p2_heteroscedastic.png")
     save_json(res, "figures/p2_heteroscedastic.json")
 

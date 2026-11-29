@@ -1,4 +1,4 @@
-"""Multilayer perceptrons, traced layer by layer (Phase 1). FCV 12.3-12.5, FCV ch. 13, UDL ch. 3-4."""
+"""Multilayer perceptrons, traced layer by layer. FCV 12.3-12.5, FCV ch. 13, UDL ch. 3-4."""
 from __future__ import annotations
 
 import torch
@@ -41,8 +41,11 @@ def xor_net() -> nn.Sequential:
     """
     net = nn.Sequential(nn.Linear(2, 2), nn.ReLU(), nn.Linear(2, 1))
     with torch.no_grad():
-        # TODO(learner): copy the construction from the docstring into the weights and biases
-        raise NotImplementedError("mlp.py:xor_net - copy the construction from the docstring into the weights and biases")
+        # copy the construction from the docstring into the weights and biases
+        net[0].weight.copy_(torch.tensor([[1.0, 1.0], [1.0, 1.0]]))
+        net[0].bias.copy_(torch.tensor([0.0, -1.0]))
+        net[2].weight.copy_(torch.tensor([[1.0, -2.0]]))
+        net[2].bias.zero_()
     return net
 
 

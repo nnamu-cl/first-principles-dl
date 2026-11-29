@@ -1,4 +1,4 @@
-"""Phase 4 checks: bias-variance identity, min-norm interpolation and double descent, label corruption."""
+"""Checks: bias-variance identity, min-norm interpolation and double descent, label corruption."""
 import numpy as np
 import pytest
 import torch

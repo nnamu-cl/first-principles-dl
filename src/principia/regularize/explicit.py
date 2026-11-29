@@ -1,4 +1,4 @@
-"""Explicit regularizers, from scratch (Phase 5, Lec. 3 part 3). UDL ch. 9, FCV 11.3.
+"""Explicit regularizers, from scratch. UDL ch. 9, FCV 11.3.
 
 dropout (UDL 9.3.3), L2 vs decoupled weight decay (UDL 9.1.2; Loshchilov & Hutter, arXiv:1711.05101),
 early stopping (UDL 9.3.1), label smoothing, data augmentation (UDL 9.3.8), ensembling (UDL 9.3.2).
@@ -19,8 +19,13 @@ def dropout(x: torch.Tensor, p: float, training: bool, generator: torch.Generato
     E[output] = x and evaluation needs no rescaling. In eval mode (or p == 0) return x unchanged.
     p == 1 must return zeros (no division by zero).
     """
-    # TODO(learner): bernoulli keep-mask with prob 1-p, multiply, divide by 1-p
-    raise NotImplementedError("explicit.py:dropout - bernoulli keep-mask with prob 1-p, multiply, divide by 1-p")
+    # bernoulli keep-mask with prob 1-p, multiply, divide by 1-p
+    if not training or p == 0.0:
+        return x
+    if p >= 1.0:
+        return torch.zeros_like(x)
+    keep = (torch.rand(x.shape, generator=generator, device=x.device) >= p).to(x.dtype)
+    return x * keep / (1.0 - p)
 
 
 class Dropout(nn.Module):
@@ -62,8 +67,16 @@ class Adam:
 
     @torch.no_grad()
     def step(self) -> None:
-        # TODO(learner): t += 1; per param: decoupled decay, g (+ l2 p), moments, bias correction, update
-        raise NotImplementedError("explicit.py:Adam.step - t += 1; per param: decoupled decay, g (+ l2 p), moments, bias correction, update")
+        # t += 1; per param: decoupled decay, g (+ l2 p), moments, bias correction, update
+        self.t += 1
+        for p, m, v in zip(self.params, self.m, self.v):
+            g = p.grad + self.l2 * p
+            p.mul_(1 - self.lr * self.wd)
+            m.mul_(self.b1).add_(g, alpha=1 - self.b1)
+            v.mul_(self.b2).addcmul_(g, g, value=1 - self.b2)
+            m_hat = m / (1 - self.b1**self.t)
+            v_hat = v / (1 - self.b2**self.t)
+            p.sub_(self.lr * m_hat / (v_hat.sqrt() + self.eps))
 
     def zero_grad(self) -> None:
         for p in self.params:
@@ -89,8 +102,16 @@ class EarlyStopping:
         self.bad = 0
 
     def step(self, value: float) -> bool:
-        # TODO(learner): compare with best using min_delta and mode; reset or increment the bad counter
-        raise NotImplementedError("explicit.py:EarlyStopping.step - compare with best using min_delta and mode; reset or increment the bad counter")
+        # compare with best using min_delta and mode; reset or increment the bad counter
+        improved = self.best_value is None or (
+            value < self.best_value - self.min_delta if self.mode == "min" else value > self.best_value + self.min_delta
+        )
+        if improved:
+            self.best_value, self.best_step, self.bad = value, self.n, 0
+        else:
+            self.bad += 1
+        self.n += 1
+        return self.bad >= self.patience
 
 
 # ---------------------------------------------------------------- label smoothing, augmentation, ensembles
@@ -100,8 +121,11 @@ def smooth_cross_entropy(logits: torch.Tensor, y: torch.Tensor, eps: float) -> t
     """Cross-entropy against the target (1 - eps) * onehot(y) + eps / C (Szegedy et al. 2016).
     Equal to F.cross_entropy(logits, y, label_smoothing=eps). Use log_softmax from blocks.layers.
     """
-    # TODO(learner): (1-eps) * nll + eps * mean_c(-log p_c)
-    raise NotImplementedError("explicit.py:smooth_cross_entropy - (1-eps) * nll + eps * mean_c(-log p_c)")
+    # (1-eps) * nll + eps * mean_c(-log p_c)
+    lsm = log_softmax(logits, -1)
+    nll = -lsm.gather(1, y[:, None]).squeeze(1)
+    uniform = -lsm.mean(-1)
+    return ((1 - eps) * nll + eps * uniform).mean()
 
 
 def random_shift(x: torch.Tensor, max_shift: int, generator: torch.Generator | None = None) -> torch.Tensor:

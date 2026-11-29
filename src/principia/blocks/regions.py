@@ -1,4 +1,4 @@
-"""Linear regions of ReLU networks (Phase 1 -> Phase 3). FCV 12.5, UDL 3.1-3.3 and 4.5.
+"""Linear regions of ReLU networks. FCV 12.5, UDL 3.1-3.3 and 4.5.
 
 A ReLU network is piecewise linear. Inside one region the on/off pattern of every ReLU is constant,
 so the network is a single affine map there. Counting distinct activation patterns counts regions
@@ -18,8 +18,14 @@ def activation_pattern(model: nn.Module, x: torch.Tensor) -> torch.Tensor:
     Use forward hooks on every nn.ReLU module (the hook's input[0] is the pre-activation), run one
     forward pass and concatenate the masks in module order.
     """
-    # TODO(learner): register hooks on nn.ReLU, collect input[0] > 0, remove hooks, cat along dim 1
-    raise NotImplementedError("regions.py:activation_pattern - register hooks on nn.ReLU, collect input[0] > 0, remove hooks, cat along dim 1")
+    # register hooks on nn.ReLU, collect input[0] > 0, remove hooks, cat along dim 1
+    masks: list[torch.Tensor] = []
+    hooks = [m.register_forward_hook(lambda _m, inp, _out: masks.append(inp[0].reshape(inp[0].shape[0], -1) > 0))
+             for m in model.modules() if isinstance(m, nn.ReLU)]
+    model(x)
+    for h in hooks:
+        h.remove()
+    return torch.cat(masks, dim=1) if masks else torch.zeros(x.shape[0], 0, dtype=torch.bool)
 
 
 def count_regions_1d(model: nn.Module, a: float, b: float, n: int = 100_000) -> int:

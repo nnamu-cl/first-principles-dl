@@ -1,4 +1,4 @@
-"""Phase 1 experiment: how tight is Novikoff's bound? (FCV 12.2)
+"""Experiment: how tight is Novikoff's bound? (FCV 12.2)
 
 For margins gamma in a sweep, run the perceptron on many random orderings and compare the mistake
 count to (R/gamma)^2. The theorem guarantees mistakes <= bound. How far below does it actually sit?

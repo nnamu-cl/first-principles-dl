@@ -51,7 +51,7 @@ def mean_loss(model: nn.Module, x: torch.Tensor, y: torch.Tensor) -> float:
 
 
 def fit_classifier(model: nn.Module, x, y, x_val, y_val, cfg: TrainCfg) -> dict:
-    """Minibatch training with the Phase 5 regularizers. Restores the best-val checkpoint if early stopping."""
+    """Minibatch training with the explicit regularizers. Restores the best-val checkpoint if early stopping."""
     torch.manual_seed(cfg.seed)
     g = torch.Generator().manual_seed(cfg.seed)
     opt = Adam(model.parameters(), lr=cfg.lr, l2=cfg.l2, wd=cfg.wd)

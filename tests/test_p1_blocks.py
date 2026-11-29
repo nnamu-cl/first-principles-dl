@@ -1,4 +1,4 @@
-"""Phase 1 checks: building blocks, perceptron theory, XOR by hand, linear regions."""
+"""Checks: building blocks, perceptron theory, XOR by hand, linear regions."""
 import numpy as np
 import pytest
 import torch

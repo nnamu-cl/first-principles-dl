@@ -1,4 +1,4 @@
-"""Phase 3 experiment: representation vs learnability.
+"""Experiment: representation vs learnability.
 
   A. Constructive UAT: max error of the K-unit interpolant of sin(2 pi x) vs K, against the h^2/8 bound.
   B. Depth separation: target = tent^L (2^L pieces). Train (i) a deep width-4 net and (ii) a shallow
@@ -102,6 +102,7 @@ def main():
         for f_ in freqs:
             axes[2].semilogy(checkpoints, hist[name][f_], ls, label=f"{name} f={f_}")
     axes[2].set_xlabel("step"); axes[2].set_ylabel("relative residual at frequency"); axes[2].set_title("C. spectral bias and Fourier features"); axes[2].legend(fontsize=7)
+    axes[0].set_ylabel("max abs error"); axes[1].set_xlabel("x"); axes[1].set_ylabel("f(x)")
     savefig(fig, "p3_approximation.png")
     save_json(out, "figures/p3_approximation.json")
 

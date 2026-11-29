@@ -18,9 +18,9 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = [
-  "phase1: building blocks (Lec. 1)",
-  "phase2: the problem of learning (Lec. 2)",
-  "phase3: approximation (Lec. 3, part 1)",
-  "phase4: generalization (Lec. 3, part 2)",
-  "phase5: regularization and grokking (Lec. 3, part 3)",
+  "phase1: building blocks",
+  "phase2: the problem of learning",
+  "phase3: approximation",
+  "phase4: generalization",
+  "phase5: regularization and grokking",
 ]

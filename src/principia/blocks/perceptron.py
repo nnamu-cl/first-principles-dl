@@ -1,4 +1,4 @@
-"""The perceptron (Rosenblatt 1958) and Novikoff's mistake bound (Phase 1). FCV 12.2.
+"""The perceptron (Rosenblatt 1958) and Novikoff's mistake bound. FCV 12.2.
 
 Labels are in {-1, +1}. The classifier is sign(w.x + b). The mistake-driven update is
     if y_i (w.x_i + b) <= 0:  w <- w + y_i x_i ;  b <- b + y_i
@@ -32,8 +32,23 @@ def perceptron_train(X: np.ndarray, y: np.ndarray, max_epochs: int = 1000, seed:
     Visit examples in index order, or in a fresh random order per epoch when seed is given.
     Returns (w, b, total_mistakes, epochs_run).
     """
-    # TODO(learner): loop epochs; count mistakes; update on y*(w.x+b) <= 0; stop on a clean epoch
-    raise NotImplementedError("perceptron.py:perceptron_train - loop epochs; count mistakes; update on y*(w.x+b) <= 0; stop on a clean epoch")
+    # loop epochs; count mistakes; update on y*(w.x+b) <= 0; stop on a clean epoch
+    n, d = X.shape
+    w, b = np.zeros(d), 0.0
+    rng = np.random.default_rng(seed) if seed is not None else None
+    mistakes = 0
+    for epoch in range(1, max_epochs + 1):
+        order = rng.permutation(n) if rng is not None else range(n)
+        clean = True
+        for i in order:
+            if y[i] * (X[i] @ w + b) <= 0:
+                w = w + y[i] * X[i]
+                b = b + y[i]
+                mistakes += 1
+                clean = False
+        if clean:
+            return w, b, mistakes, epoch
+    return w, b, mistakes, max_epochs
 
 
 def novikoff_bound(X: np.ndarray, y: np.ndarray, u: np.ndarray, u_bias: float = 0.0) -> float:
@@ -42,5 +57,11 @@ def novikoff_bound(X: np.ndarray, y: np.ndarray, u: np.ndarray, u_bias: float = 
     R = max ||x'_i||, gamma = min_i y_i <u', x'_i>. The bias update b += y_i is exactly the update of a
     weight on a constant input of 1, which is why we augment.
     """
-    # TODO(learner): augment, normalise u', compute R and gamma, return (R/gamma)^2
-    raise NotImplementedError("perceptron.py:novikoff_bound - augment, normalise u', compute R and gamma, return (R/gamma)^2")
+    # augment, normalise u', compute R and gamma, return (R/gamma)^2
+    Xa = np.hstack([X, np.ones((len(X), 1))])
+    ua = np.append(u, u_bias)
+    ua = ua / np.linalg.norm(ua)
+    R = np.linalg.norm(Xa, axis=1).max()
+    gamma = (y * (Xa @ ua)).min()
+    assert gamma > 0, "u does not separate the data"
+    return float((R / gamma) ** 2)

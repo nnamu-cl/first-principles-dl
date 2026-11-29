@@ -1,4 +1,4 @@
-"""Phase 4 experiment: double descent (Belkin et al. 2019; UDL 8.4; Nakkiran et al. 2019).
+"""Experiment: double descent (Belkin et al. 2019; UDL 8.4; Nakkiran et al. 2019).
 
 Random-ReLU-feature regression with the minimum-norm solution, test MSE vs number of features p,
 for (a) synthetic regression and (b) MNIST (one-hot regression targets, as in Belkin et al.).
@@ -67,6 +67,9 @@ def main():
     axes[2].axvline(nm, color="k", ls=":"); axes[2].set_title(f"MNIST n={nm}, label noise {args.label_noise}"); axes[2].set_xlabel("p")
     for a in axes:
         a.legend(fontsize=7)
+    axes[0].set_ylabel("test MSE"); axes[1].set_ylabel("||w||"); axes[2].set_ylabel("test MSE")
+    for ax in axes:
+        ax.set_xlabel("number of random features p")
     savefig(fig, "p4_double_descent.png")
     save_json(out, "figures/p4_double_descent.json")
     s = out["synthetic"]["ridge=0.0"]

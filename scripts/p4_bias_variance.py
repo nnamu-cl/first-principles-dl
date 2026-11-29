@@ -1,4 +1,4 @@
-"""Phase 4 experiment: the classical U-curve, decomposed (FCV 11.2, UDL 8.2-8.3).
+"""Experiment: the classical U-curve, decomposed (FCV 11.2, UDL 8.2-8.3).
 
 Polynomial regression of sin(pi x) + noise with n = 30 points, degree 0..15. For each degree:
 bias^2, variance, noise and the directly measured test MSE (they must add up). Then the same sweep
@@ -52,6 +52,7 @@ def main():
         ax.semilogy(ds, [r["bias2"] + r["variance"] + r["noise"] for r in rows], "k:", label="bias2+var+noise")
         ax.axhline(args.noise**2, color="gray", ls="--", label="noise")
         ax.set_xlabel("polynomial degree"); ax.set_title(f"n={args.n}, {k}"); ax.legend(fontsize=7)
+    axes[0].set_ylabel("MSE")
     savefig(fig, "p4_bias_variance.png")
     save_json(out, "figures/p4_bias_variance.json")
 

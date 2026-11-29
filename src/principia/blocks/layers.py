@@ -1,4 +1,4 @@
-"""Building blocks of neural networks, written from scratch on torch tensors (Phase 1, Lec. 1).
+"""Building blocks of neural networks, written from scratch on torch tensors.
 
 Read: FCV ch. 12 (12.2-12.7: perceptron, MLPs, the catalog of layers), UDL ch. 3-4.
 Rule for this file: use only elementary tensor ops (exp, log, max, sum, matmul, where...).
@@ -30,14 +30,15 @@ def sigmoid(x: torch.Tensor) -> torch.Tensor:
 
     For x >= 0 use 1 / (1 + exp(-x)); for x < 0 use exp(x) / (1 + exp(x)).
     """
-    # TODO(learner): branch on the sign with torch.where; compute exp(-|x|) once
-    raise NotImplementedError("layers.py:sigmoid - branch on the sign with torch.where; compute exp(-|x|) once")
+    # branch on the sign with torch.where; compute exp(-|x|) once
+    z = torch.exp(-x.abs())
+    return torch.where(x >= 0, 1.0 / (1.0 + z), z / (1.0 + z))
 
 
 def softplus(x: torch.Tensor) -> torch.Tensor:
     """Stable log(1 + exp(x)) = max(x, 0) + log1p(exp(-|x|))."""
-    # TODO(learner): the identity in the docstring
-    raise NotImplementedError("layers.py:softplus - the identity in the docstring")
+    # the identity in the docstring
+    return torch.clamp(x, min=0) + torch.log1p(torch.exp(-x.abs()))
 
 
 def gelu(x: torch.Tensor, approximate: bool = False) -> torch.Tensor:
@@ -52,13 +53,15 @@ def gelu(x: torch.Tensor, approximate: bool = False) -> torch.Tensor:
 
 def logsumexp(x: torch.Tensor, dim: int = -1) -> torch.Tensor:
     """log(sum(exp(x))) along dim, stable for |x| ~ 1e4. Subtract the max first."""
-    # TODO(learner): m = max (detached is fine); m + log(sum(exp(x - m)))
-    raise NotImplementedError("layers.py:logsumexp - m = max (detached is fine); m + log(sum(exp(x - m)))")
+    # m = max (detached is fine); m + log(sum(exp(x - m)))
+    m = x.amax(dim=dim, keepdim=True)
+    m = torch.where(torch.isfinite(m), m, torch.zeros_like(m))
+    return (m + torch.log(torch.exp(x - m).sum(dim=dim, keepdim=True))).squeeze(dim)
 
 
 def log_softmax(x: torch.Tensor, dim: int = -1) -> torch.Tensor:
-    # TODO(learner): x - logsumexp(x)
-    raise NotImplementedError("layers.py:log_softmax - x - logsumexp(x)")
+    # x - logsumexp(x)
+    return x - logsumexp(x, dim).unsqueeze(dim)
 
 
 def softmax(x: torch.Tensor, dim: int = -1) -> torch.Tensor:
@@ -73,8 +76,10 @@ def layer_norm(x: torch.Tensor, gamma: torch.Tensor, beta: torch.Tensor, eps: fl
 
     Use the BIASED variance (divide by N), as torch.nn.LayerNorm does.
     """
-    # TODO(learner): mean and biased var over dim=-1 with keepdim
-    raise NotImplementedError("layers.py:layer_norm - mean and biased var over dim=-1 with keepdim")
+    # mean and biased var over dim=-1 with keepdim
+    mu = x.mean(-1, keepdim=True)
+    var = ((x - mu) ** 2).mean(-1, keepdim=True)
+    return (x - mu) / torch.sqrt(var + eps) * gamma + beta
 
 
 # ---------------------------------------------------------------- hand-written backward passes
@@ -91,8 +96,8 @@ class LinearFn(torch.autograd.Function):
     @staticmethod
     def backward(ctx, gy):
         x, W = ctx.saved_tensors
-        # TODO(learner): gx = gy @ W ; gW = gy^T @ x ; gb = sum of gy over the batch
-        raise NotImplementedError("layers.py:LinearFn.backward - gx = gy @ W ; gW = gy^T @ x ; gb = sum of gy over the batch")
+        # gx = gy @ W ; gW = gy^T @ x ; gb = sum of gy over the batch
+        return gy @ W, gy.t() @ x, gy.sum(0)
 
 
 class SoftmaxCrossEntropyFn(torch.autograd.Function):
@@ -110,5 +115,8 @@ class SoftmaxCrossEntropyFn(torch.autograd.Function):
     @staticmethod
     def backward(ctx, g):
         lsm, y = ctx.saved_tensors
-        # TODO(learner): (exp(lsm) - onehot) / B, scaled by upstream g; no gradient for y
-        raise NotImplementedError("layers.py:SoftmaxCrossEntropyFn.backward - (exp(lsm) - onehot) / B, scaled by upstream g; no gradient for y")
+        # (exp(lsm) - onehot) / B, scaled by upstream g; no gradient for y
+        B = lsm.shape[0]
+        grad = torch.exp(lsm)
+        grad[torch.arange(B), y] -= 1.0
+        return g * grad / B, None

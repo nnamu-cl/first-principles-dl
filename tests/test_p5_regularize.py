@@ -1,4 +1,4 @@
-"""Phase 5 checks: dropout, L2 vs weight decay (vs torch), early stopping, label smoothing, grokking measures."""
+"""Checks: dropout, L2 vs weight decay (vs torch), early stopping, label smoothing, grokking measures."""
 import math
 
 import pytest

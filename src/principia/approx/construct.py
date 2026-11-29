@@ -1,7 +1,7 @@
-"""Approximation by construction (Phase 3, Lec. 3 part 1).
+"""Approximation by construction.
 
 Read: FCV 12.5.2-12.5.3 (universal approximators, depth vs width), UDL 3.2 (universal approximation
-theorem), UDL 4.5 and 20.6, Telgarsky's Deep Learning Theory notes sec. 2 and 5 (the course reading).
+theorem), UDL 4.5 and 20.6, Telgarsky's Deep Learning Theory notes sec. 2 and 5 .
 
 Two constructions you can test exactly:
   1. Universal approximation in 1-D: ANY piecewise-linear interpolant with K pieces is a 1-hidden-
@@ -25,8 +25,20 @@ def shallow_relu_interpolant(knots_x: np.ndarray, knots_y: np.ndarray) -> nn.Seq
     c_i = slope_i - slope_{i-1} (the change of slope at knot i). Set the weights by hand; no training.
     knots_x must be strictly increasing.
     """
-    # TODO(learner): slopes via np.diff; c = [s0, diff(s)]; hidden weight 1, bias -x_i; output weights c, bias y0
-    raise NotImplementedError("construct.py:shallow_relu_interpolant - slopes via np.diff; c = [s0, diff(s)]; hidden weight 1, bias -x_i; output weights c, bias y0")
+    # slopes via np.diff; c = [s0, diff(s)]; hidden weight 1, bias -x_i; output weights c, bias y0
+    x = np.asarray(knots_x, dtype=np.float64)
+    y = np.asarray(knots_y, dtype=np.float64)
+    assert np.all(np.diff(x) > 0)
+    s = np.diff(y) / np.diff(x)
+    c = np.r_[s[0], np.diff(s)]
+    K = len(s)
+    net = nn.Sequential(nn.Linear(1, K), nn.ReLU(), nn.Linear(K, 1)).double()
+    with torch.no_grad():
+        net[0].weight.fill_(1.0)
+        net[0].bias.copy_(torch.tensor(-x[:-1]))
+        net[2].weight.copy_(torch.tensor(c)[None, :])
+        net[2].bias.fill_(y[0])
+    return net
 
 
 def tent(x: np.ndarray) -> np.ndarray:
@@ -41,8 +53,25 @@ def tent_net(depth: int) -> nn.Sequential:
     Linear -> ReLU (2 units each) and fold the '2h1 - 4h2' combination into the next Linear layer.
     Return float64 modules.
     """
-    # TODO(learner): first Linear(1,2) w=[1,1] b=[0,-.5]; middle Linear(2,2) w=[[2,-4],[2,-4]] b=[0,-.5]; last Linear(2,1) w=[2,-4]
-    raise NotImplementedError("construct.py:tent_net - first Linear(1,2) w=[1,1] b=[0,-.5]; middle Linear(2,2) w=[[2,-4],[2,-4]] b=[0,-.5]; last Linear(2,1) w=[2,-4]")
+    # first Linear(1,2) w=[1,1] b=[0,-.5]; middle Linear(2,2) w=[[2,-4],[2,-4]] b=[0,-.5]; last Linear(2,1) w=[2,-4]
+    layers: list[nn.Module] = []
+    first = nn.Linear(1, 2)
+    with torch.no_grad():
+        first.weight.copy_(torch.tensor([[1.0], [1.0]]))
+        first.bias.copy_(torch.tensor([0.0, -0.5]))
+    layers += [first, nn.ReLU()]
+    for _ in range(depth - 1):
+        mid = nn.Linear(2, 2)
+        with torch.no_grad():
+            mid.weight.copy_(torch.tensor([[2.0, -4.0], [2.0, -4.0]]))
+            mid.bias.copy_(torch.tensor([0.0, -0.5]))
+        layers += [mid, nn.ReLU()]
+    last = nn.Linear(2, 1)
+    with torch.no_grad():
+        last.weight.copy_(torch.tensor([[2.0, -4.0]]))
+        last.bias.zero_()
+    layers.append(last)
+    return nn.Sequential(*layers).double()
 
 
 def max_pieces_shallow(units: int) -> int:

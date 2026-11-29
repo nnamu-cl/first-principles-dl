@@ -1,4 +1,4 @@
-"""Empirical risk minimisation as four swappable ingredients (Phase 2, Lec. 2). FCV 9.4-9.5.
+"""Empirical risk minimisation as four swappable ingredients. FCV 9.4-9.5.
 
     learner = data + hypothesis space + objective + optimizer
 FCV 9.4 lists these as the key ingredients of learning. This file makes each one a separate
@@ -55,5 +55,9 @@ def monte_carlo_true_risk(model: nn.Module, loss_fn, sampler: Callable[[int, np.
     Only possible with synthetic data, which is exactly why we use it here. Returns (estimate, std error).
     loss_fn must return per-example losses (reduction='none').
     """
-    # TODO(learner): draw n samples, evaluate per-example loss, return mean and std/sqrt(n)
-    raise NotImplementedError("erm.py:monte_carlo_true_risk - draw n samples, evaluate per-example loss, return mean and std/sqrt(n)")
+    # draw n samples, evaluate per-example loss, return mean and std/sqrt(n)
+    rng = np.random.default_rng(seed)
+    x, y = sampler(n, rng)
+    with torch.no_grad():
+        losses = loss_fn(model(x), y).detach().cpu().numpy().ravel()
+    return float(losses.mean()), float(losses.std(ddof=1) / np.sqrt(len(losses)))

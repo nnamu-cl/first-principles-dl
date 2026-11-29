@@ -1,4 +1,4 @@
-"""Randomisation tests (Phase 4). Zhang et al. 2017 'Understanding deep learning requires rethinking
+"""Randomisation tests. Zhang et al. 2017 'Understanding deep learning requires rethinking
 generalization' (arXiv:1611.03530), FCV 11.4, UDL 20.1-20.2 (notebook 20_1_Random_Data).
 
 If the same architecture can fit completely random labels, its capacity alone cannot explain
@@ -16,8 +16,14 @@ def corrupt_labels(y: torch.Tensor, frac: float, num_classes: int, seed: int = 0
     (Zhang et al. resample uniformly, so ~1/C of 'corrupted' labels stay correct. We force a change
     so that 'frac' means exactly what it says. Write down which convention you used.)
     """
-    # TODO(learner): torch.Generator; randperm for indices; add randint(1, C) mod C
-    raise NotImplementedError("labels.py:corrupt_labels - torch.Generator; randperm for indices; add randint(1, C) mod C")
+    # torch.Generator; randperm for indices; add randint(1, C) mod C
+    g = torch.Generator().manual_seed(seed)
+    n = len(y)
+    k = int(round(frac * n))
+    idx = torch.randperm(n, generator=g)[:k].sort().values
+    y_new = y.clone()
+    y_new[idx] = (y[idx] + torch.randint(1, num_classes, (k,), generator=g)) % num_classes
+    return y_new, idx
 
 
 def shuffle_pixels(x: torch.Tensor, seed: int = 0) -> torch.Tensor:

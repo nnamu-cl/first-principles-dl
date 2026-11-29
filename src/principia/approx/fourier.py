@@ -1,4 +1,4 @@
-"""Spectral bias and Fourier features (Phase 3).
+"""Spectral bias and Fourier features.
 
 Universal approximation says a network CAN represent a function. It says nothing about whether
 gradient descent FINDS it quickly. MLPs fit low frequencies first (Rahaman et al. 2019, arXiv:1806.08734).
@@ -15,8 +15,9 @@ from torch import nn
 
 def fourier_features(x: torch.Tensor, B: torch.Tensor) -> torch.Tensor:
     """x: (N, d), B: (d, m) -> (N, 2m) = [cos(2 pi x B), sin(2 pi x B)] (cos block first)."""
-    # TODO(learner): proj = 2 pi x @ B; concatenate cos and sin along dim 1
-    raise NotImplementedError("fourier.py:fourier_features - proj = 2 pi x @ B; concatenate cos and sin along dim 1")
+    # proj = 2 pi x @ B; concatenate cos and sin along dim 1
+    proj = 2 * np.pi * x @ B
+    return torch.cat([torch.cos(proj), torch.sin(proj)], dim=1)
 
 
 class FourierMLP(nn.Module):

@@ -1,4 +1,4 @@
-"""Phase 2 experiment: empirical risk vs true risk as the training set grows (FCV 9.5, UDL 8.1-8.2).
+"""Experiment: empirical risk vs true risk as the training set grows (FCV 9.5, UDL 8.1-8.2).
 
 Known data distribution (noisy sinusoid, noise var 0.09 = Bayes risk). For n in a sweep, fit the same
 MLP by ERM and measure training risk and Monte Carlo TRUE risk over several seeds.

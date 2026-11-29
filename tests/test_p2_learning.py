@@ -1,4 +1,4 @@
-"""Phase 2 checks: losses are likelihoods, closed forms agree with gradient descent, ERM vs true risk."""
+"""Checks: losses are likelihoods, closed forms agree with gradient descent, ERM vs true risk."""
 import math
 
 import numpy as np

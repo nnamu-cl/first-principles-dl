@@ -1,4 +1,4 @@
-"""Phase 4 experiment: 'rethinking generalization' on a laptop (Zhang et al. 2017; FCV 11.4; UDL 20.1).
+"""Experiment: 'rethinking generalization' on a laptop (Zhang et al. 2017; FCV 11.4; UDL 20.1).
 
 Same MLP, same optimizer, MNIST subset (default 2,000 images). Conditions:
   true labels | 20% / 50% / 80% corrupted | 100% random labels | shuffled pixels | random pixels

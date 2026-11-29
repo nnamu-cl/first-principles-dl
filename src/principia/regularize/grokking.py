@@ -1,4 +1,4 @@
-"""Grokking on a laptop (Phase 5 capstone).
+"""Grokking on a laptop.
 
 Power et al. 2022 (arXiv:2201.02177): on small algorithmic datasets, networks can memorise the
 training set early and only generalise MUCH later. Nanda et al. 2023 (arXiv:2301.05217) reverse-
@@ -47,8 +47,13 @@ def fourier_energy_fraction(E: torch.Tensor, k: int) -> float:
     Return (sum of the k largest frequency powers) / (total over f = 1..(p-1)//2).
     A memorising embedding has ~k / ((p-1)/2); a grokked one approaches 1 for small k (~5).
     """
-    # TODO(learner): torch.fft.fft over dim 0, power per frequency summed over columns, pair f with p-f, top-k share
-    raise NotImplementedError("grokking.py:fourier_energy_fraction - torch.fft.fft over dim 0, power per frequency summed over columns, pair f with p-f, top-k share")
+    # torch.fft.fft over dim 0, power per frequency summed over columns, pair f with p-f, top-k share
+    p = E.shape[0]
+    Fq = torch.fft.fft(E.double(), dim=0)
+    power = (Fq.abs() ** 2).sum(dim=1)
+    half = (p - 1) // 2
+    paired = torch.stack([power[f] + power[p - f] for f in range(1, half + 1)])
+    return float(paired.topk(k).values.sum() / paired.sum())
 
 
 def weight_norm(model: nn.Module) -> float:

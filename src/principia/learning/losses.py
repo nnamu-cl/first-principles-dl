@@ -1,4 +1,4 @@
-"""Every loss is a negative log-likelihood (Phase 2, Lec. 2). UDL ch. 5 (5.1-5.7), FCV 9.6.
+"""Every loss is a negative log-likelihood. UDL ch. 5 (5.1-5.7), FCV 9.6.
 
 Recipe (UDL 5.2): choose a distribution over y, let the network output its parameters, minimise
 the negative log-likelihood. MSE, BCE and CE all fall out of this. So does predicting
@@ -19,8 +19,8 @@ from ..blocks.layers import log_softmax, softplus
 
 def gaussian_nll(mu: torch.Tensor, y: torch.Tensor, sigma: float = 1.0) -> torch.Tensor:
     """-log N(y | mu, sigma^2), averaged. With fixed sigma this is MSE / (2 sigma^2) + const."""
-    # TODO(learner): 0.5*log(2 pi sigma^2) + (y-mu)^2 / (2 sigma^2)
-    raise NotImplementedError("losses.py:gaussian_nll - 0.5*log(2 pi sigma^2) + (y-mu)^2 / (2 sigma^2)")
+    # 0.5*log(2 pi sigma^2) + (y-mu)^2 / (2 sigma^2)
+    return (0.5 * math.log(2 * math.pi * sigma**2) + (y - mu) ** 2 / (2 * sigma**2)).mean()
 
 
 def heteroscedastic_gaussian_nll(mu: torch.Tensor, log_var: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
@@ -28,8 +28,8 @@ def heteroscedastic_gaussian_nll(mu: torch.Tensor, log_var: torch.Tensor, y: tor
 
     Parameterise with log-variance so the variance stays positive without constraints.
     """
-    # TODO(learner): 0.5*(log 2pi + log_var + (y-mu)^2 / exp(log_var))
-    raise NotImplementedError("losses.py:heteroscedastic_gaussian_nll - 0.5*(log 2pi + log_var + (y-mu)^2 / exp(log_var))")
+    # 0.5*(log 2pi + log_var + (y-mu)^2 / exp(log_var))
+    return 0.5 * (math.log(2 * math.pi) + log_var + (y - mu) ** 2 * torch.exp(-log_var)).mean()
 
 
 def bernoulli_nll_from_logits(logit: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
@@ -37,14 +37,14 @@ def bernoulli_nll_from_logits(logit: torch.Tensor, y: torch.Tensor) -> torch.Ten
 
     Hint: -log sigmoid(z) = softplus(-z) and -log(1 - sigmoid(z)) = softplus(z).
     """
-    # TODO(learner): y*softplus(-z) + (1-y)*softplus(z)
-    raise NotImplementedError("losses.py:bernoulli_nll_from_logits - y*softplus(-z) + (1-y)*softplus(z)")
+    # y*softplus(-z) + (1-y)*softplus(z)
+    return (y * softplus(-logit) + (1 - y) * softplus(logit)).mean()
 
 
 def categorical_nll_from_logits(logits: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
     """-log Categorical(y | softmax(logits)) = cross-entropy. logits (B, C), y (B,) int."""
-    # TODO(learner): -log_softmax(logits)[range(B), y]
-    raise NotImplementedError("losses.py:categorical_nll_from_logits - -log_softmax(logits)[range(B), y]")
+    # -log_softmax(logits)[range(B), y]
+    return -log_softmax(logits, -1).gather(1, y[:, None]).mean()
 
 
 def poisson_nll_from_log_rate(log_rate: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
@@ -52,5 +52,5 @@ def poisson_nll_from_log_rate(log_rate: torch.Tensor, y: torch.Tensor) -> torch.
 
     log p(y) = y * log_rate - exp(log_rate) - log(y!) ; use torch.lgamma(y + 1) for log(y!).
     """
-    # TODO(learner): negate the log-pmf above
-    raise NotImplementedError("losses.py:poisson_nll_from_log_rate - negate the log-pmf above")
+    # negate the log-pmf above
+    return (torch.exp(log_rate) - y * log_rate + torch.lgamma(y + 1)).mean()

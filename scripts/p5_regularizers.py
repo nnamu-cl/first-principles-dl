@@ -1,4 +1,4 @@
-"""Phase 5 experiment: which regularizer actually helps, with error bars and a fair protocol? (UDL ch. 9)
+"""Experiment: which regularizer actually helps, with error bars and a fair protocol? (UDL ch. 9)
 
 MNIST, small training set (default 1,000) where regularization matters. Each method gets the SAME epoch
 budget and its main hyperparameter is chosen on a held-out VALIDATION split (never on test). We then
@@ -72,6 +72,7 @@ def main():
     ax.axhline(results["none"]["test_acc"]["mean"], color="gray", ls=":")
     ax.set_xticks(range(len(names))); ax.set_xticklabels(names, rotation=30, ha="right")
     ax.set_ylabel("MNIST test accuracy"); ax.set_title(f"n={n} training images, {len(seeds)} seeds, 95% bootstrap CI")
+    ax.set_xlabel("regularizer")
     savefig(fig, "p5_regularizers.png")
     save_json(results, "figures/p5_regularizers.json")
 

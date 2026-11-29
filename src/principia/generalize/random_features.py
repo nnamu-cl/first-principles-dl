@@ -1,4 +1,4 @@
-"""Double descent with random features (Phase 4). UDL 8.4; Belkin et al. 2019 (PNAS, arXiv:1812.11118).
+"""Double descent with random features. UDL 8.4; Belkin et al. 2019 (PNAS, arXiv:1812.11118).
 
 Model: f(x) = phi(x)^T a with phi(x) = relu(W x) / sqrt(p), W random and fixed, only `a` learned.
 This is a 2-layer net whose first layer is frozen. Fitting `a` is linear least squares in p unknowns:
@@ -20,8 +20,8 @@ def relu_random_features(X: np.ndarray, W: np.ndarray) -> np.ndarray:
 def min_norm_least_squares(Phi: np.ndarray, y: np.ndarray) -> np.ndarray:
     """argmin ||a|| subject to a minimising ||Phi a - y||. Equals pinv(Phi) @ y; use np.linalg.lstsq
     (which returns the minimum-norm solution for under-determined systems)."""
-    # TODO(learner): lstsq returns the min-norm least-squares solution
-    raise NotImplementedError("random_features.py:min_norm_least_squares - lstsq returns the min-norm least-squares solution")
+    # lstsq returns the min-norm least-squares solution
+    return np.linalg.lstsq(Phi, y, rcond=None)[0]
 
 
 def double_descent_curve(X_tr, y_tr, X_te, y_te, widths, n_seeds: int = 5, ridge: float = 0.0, seed: int = 0) -> dict:

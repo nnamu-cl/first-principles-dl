@@ -1,4 +1,4 @@
-"""Phase 5 capstone: grokking on a laptop, with a mechanistic progress measure.
+"""Experiment: grokking on a laptop, with a mechanistic progress measure.
 
 (a + b) mod 97 with a small MLP. Runs weight_decay in --wds (default 1.0 and 0.0) and logs train/test
 accuracy, the weight norm and the Fourier concentration of the embeddings (Nanda et al. 2023).
@@ -50,6 +50,7 @@ def main():
     axes[0].set_title("memorise first, generalise later"); axes[0].set_xlabel("step"); axes[0].legend(fontsize=6)
     axes[1].set_title("weight norm"); axes[1].set_xlabel("step"); axes[1].legend(fontsize=6)
     axes[2].set_title("embedding energy in top-5 Fourier frequencies"); axes[2].set_xlabel("step"); axes[2].legend(fontsize=6)
+    axes[0].set_ylabel("accuracy"); axes[1].set_ylabel("L2 norm of all weights"); axes[2].set_ylabel("fraction of embedding energy")
     savefig(fig, "p5_grokking.png")
     save_json({k: {kk: vv for kk, vv in v.items()} for k, v in runs.items()}, "figures/p5_grokking.json")
 

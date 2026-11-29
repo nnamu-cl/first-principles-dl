@@ -1,4 +1,4 @@
-"""Phase 1 experiment: watch a deep net remap a data distribution, layer by layer (FCV ch. 13; Olah 2014).
+"""Experiment: watch a deep net remap a data distribution, layer by layer (FCV ch. 13; Olah 2014).
 
 Trains a narrow MLP (2 units per hidden layer, tanh, so you can PLOT every layer) on concentric
 circles or two spirals, then draws the data after each layer. Also plots the decision regions and
@@ -44,7 +44,7 @@ def main():
     fig, axes = plt.subplots(1, len(trace), figsize=(3 * len(trace), 3))
     for ax, (name, h) in zip(axes, trace):
         ax.scatter(h[:, 0], h[:, 1], c=y, s=3, cmap="coolwarm")
-        ax.set_title(name, fontsize=8); ax.set_xticks([]); ax.set_yticks([])
+        ax.set_title(name, fontsize=8); ax.set_xticks([]); ax.set_yticks([]); ax.set_xlabel("unit 1", fontsize=7); ax.set_ylabel("unit 2", fontsize=7)
     fig.suptitle(f"{args.data}: each panel is the data after one layer (train acc {acc:.3f}). Can width 2 untangle it?")
     savefig(fig, f"p1_layers_{args.data}_w{args.width}.png")
 
@@ -62,12 +62,12 @@ def main():
     for ax, pat, title in [(axes[0], pat_before, f"regions at init: {n_before}"), (axes[1], pat_after, f"regions after training: {n_after}")]:
         ids = torch.unique(pat, dim=0, return_inverse=True)[1].reshape(300, 300)
         ax.imshow((ids * 7919 % 997).T, origin="lower", extent=[-1.2, 1.2, -1.2, 1.2], cmap="tab20")
-        ax.set_title(title)
+        ax.set_title(title); ax.set_xlabel("x1"); ax.set_ylabel("x2")
     with torch.no_grad():
         axes[2].contourf(xx, yy, wide(grid).argmax(1).reshape(300, 300), alpha=0.3, cmap="coolwarm")
-    axes[2].scatter(x[:, 0], x[:, 1], c=y, s=3, cmap="coolwarm"); axes[2].set_title(f"decision regions (acc {acc_w:.3f})")
+    axes[2].scatter(x[:, 0], x[:, 1], c=y, s=3, cmap="coolwarm"); axes[2].set_title(f"decision regions (acc {acc_w:.3f})"); axes[2].set_xlabel("x1"); axes[2].set_ylabel("x2")
     savefig(fig, f"p1_regions_{args.data}.png")
-    save_json({"narrow_acc": acc, "wide_acc": acc_w, "regions_init": n_before, "regions_trained": n_after}, f"figures/p1_{args.data}.json")
+    save_json({"narrow_acc": acc, "wide_acc": acc_w, "regions_init": n_before, "regions_trained": n_after}, f"figures/p1_{args.data}_w{args.width}.json")
     print({"narrow_acc": acc, "wide_acc": acc_w, "regions_init": n_before, "regions_trained": n_after})
 
 

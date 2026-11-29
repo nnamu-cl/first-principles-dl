@@ -7,6 +7,3 @@ runs/
 figures/*.onnx
 *.pt
 
-# never commit the answer key or private notes
-reference_solutions.zip
-START_HERE.md

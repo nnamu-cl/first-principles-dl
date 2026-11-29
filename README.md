@@ -1,56 +1,75 @@
-# first-principles
+# first-principles-dl
 
-**What neural networks can represent, how they learn, and why they generalize: every textbook claim reproduced,
-tested, and stress-tested on a laptop CPU.**
+What neural networks can represent, how they learn, and why they generalize, with every claim measured on a
+CPU. This is the code behind my five-part "First Principles" series on [namusanga.com](https://namusanga.com),
+written while working through MITx *Deep Learning (1x)* alongside *Foundations of Computer Vision* (Torralba,
+Isola, Freeman) and *Understanding Deep Learning* (Prince).
 
-A companion project to MITx *Deep Learning (1x): Foundations*, built against *Foundations of Computer Vision*
-(Torralba, Isola, Freeman) and *Understanding Deep Learning* (Prince).
+No GPU needed. The longest experiment takes about 13 min on a 4-core AMD EPYC Rome box; most take under a minute.
 
-![tests](https://github.com/nnamu-cl/first-principles-dl/actions/workflows/tests.yml/badge.svg)
+## What is in here
 
-> No GPU needed. Every experiment runs on a laptop CPU in seconds to minutes.
-
-## What's inside
-
-| Phase | Lecture | You build | Headline result (fill in yours) |
+| part | article | scripts | headline number (seed 0, this box) |
 |---|---|---|---|
-| 1 | Building blocks | stable activations/softmax/LayerNorm, hand-written backward passes, perceptron + Novikoff test, XOR by hand, linear-region counter | width-2 nets stall at …% on circles; Novikoff bound …× loose |
-| 2 | The problem of learning | losses as likelihoods (Gaussian, heteroscedastic, Bernoulli, categorical, Poisson), least squares / ridge / MAP, true-risk estimator | same MSE, conditional 90%-coverage …% vs …% |
-| 3 | Approximation | constructive universal approximator, Telgarsky tent network, Fourier features | 31 hand-set params represent 32 pieces; GD with 193 finds … |
-| 4 | Generalization | measured bias-variance, min-norm random features (double descent), label corruption | spike at p = n …; random labels memorized in … epochs |
-| 5 | Regularization | dropout, Adam with L2 *and* decoupled WD (matched to torch), early stopping, label smoothing, grokking + Fourier progress measure | grokking after … steps; never with wd = 0 |
+| 1 | [Width-2 networks cannot untangle circles](https://namusanga.com/width-2-networks-cannot-untangle-circles/) | `p1_distribution_transformer.py`, `p1_perceptron.py` | width-2 tanh net 66.3% on circles, width 3 100%; Novikoff bound 2.8 to 47 times loose |
+| 2 | [Every loss is a likelihood](https://namusanga.com/every-loss-is-a-likelihood/) | `p2_losses_mle.py`, `p2_erm_risk.py` | same test MSE (0.117); 90% coverage on the noisy half 82.3% (MSE) vs 90.4% (NLL) |
+| 3 | [Representable is not learnable](https://namusanga.com/representable-is-not-learnable/) | `p3_approximation.py` | 31 hand-set params represent 32 pieces; GD with 193 params found 1 (deep) and 10 (shallow) |
+| 4 | [Double descent and memorization on a laptop](https://namusanga.com/double-descent-and-memorization-on-a-laptop/) | `p4_bias_variance.py`, `p4_double_descent.py`, `p4_random_labels.py` | test MSE 0.62 to 737 at p = n to 1.56 (synthetic); 0.047 to 130 to 0.026 (MNIST) |
+| 5 | [Grokking on a laptop](https://namusanga.com/grokking-on-a-laptop/) | `p5_grokking.py`, `p5_regularizers.py` | memorised at step 100, generalised at step 4000 with weight decay 1.0; with weight decay 0 test accuracy never left zero in 8000 steps |
 
-## Quickstart
+Every number in the articles comes from a JSON file in `figures/`, written by the script next to it.
+
+## Run it
+
 ```bash
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 pip install -e ".[dev]"
-make test-p1        # red until you implement Phase 1 (see ROADMAP.md)
-make smoke          # every experiment script on tiny data, < 2 min
+pytest -q                  # 77 tests, about 10 s
+make smoke                 # every script on tiny data, a quick end-to-end check
+make reproduce-p1          # or p2 .. p5, or `make reproduce` for everything
 ```
-Start with **[ROADMAP.md](ROADMAP.md)**. It tells you what to read, predict, watch, build, run and write, in order.
 
-## Repo map
+Each script writes `figures/<name>.png` and `figures/<name>.json`. Each has `--smoke` and a few flags
+(`python scripts/p5_grokking.py --help`). Wall-clock on my box (4 cores, no GPU, two scripts running at a time):
+
+| script | time |
+|---|---|
+| `p1_distribution_transformer.py` (circles, spirals) | 14 s each; width 3 another 23 s and 32 s |
+| `p1_perceptron.py` | 14 s |
+| `p2_losses_mle.py` | 21 s |
+| `p2_erm_risk.py` | 65 s |
+| `p3_approximation.py` | 107 s alone, 202 s with two others running |
+| `p4_bias_variance.py` | 5 s |
+| `p4_double_descent.py` | 52 s |
+| `p4_random_labels.py` | 101 s |
+| `p5_grokking.py` | 13 min |
+| `p5_regularizers.py` | 273 s |
+
+## Layout
+
 ```
 src/principia/
-  blocks/      layers.py (stable ops, LayerNorm, custom backward), perceptron.py, mlp.py, regions.py  <- Phase 1
-  learning/    losses.py (NLLs), linear.py (LS / ridge / MAP), erm.py (Learner, true risk)          <- Phase 2
-  approx/      construct.py (UAT construction, tent net), fourier.py (Fourier features)            <- Phase 3
-  generalize/  bias_variance.py, random_features.py (double descent), labels.py (randomization)     <- Phase 4
-  regularize/  explicit.py (dropout, Adam L2/WD, early stopping, smoothing), grokking.py           <- Phase 5
-  data.py  train.py  utils.py                                                                       <- shared
-scripts/       p1_*.py ... p5_*.py: one experiment per file, all support --smoke
-tests/         the specification; CI enforces the phases listed in progress.txt
-docs/articles  series plan + one outline per article
-notes/         predictions.md, lab_journal.md
+  blocks/      layers.py (stable ops, LayerNorm, hand-written backward), perceptron.py, mlp.py, regions.py
+  learning/    losses.py (every loss as a negative log-likelihood), linear.py (LS / ridge / MAP), erm.py
+  approx/      construct.py (constructive UAT, Telgarsky tent net), fourier.py (Fourier features)
+  generalize/  bias_variance.py, random_features.py (double descent), labels.py (label and pixel randomisation)
+  regularize/  explicit.py (dropout, Adam with L2 and decoupled WD, early stopping, smoothing), grokking.py
+  data.py  train.py  utils.py
+scripts/       one experiment per file
+tests/         77 tests; the checks the articles cite by name
+figures/       the PNGs and JSONs the articles use
+docs/          RESOURCES.md, the books and papers by topic
 ```
-Functions marked `TODO(learner)` raise `NotImplementedError` until you implement them.
 
-## Results
-*(Fill this in at the end. Every number needs a CI, a ± over seeds or an MC standard error, and a link to its JSON.)*
+## Figures
 
-## Reproduce
-`make reproduce` regenerates every figure on a CPU (total ≈ 1-2 h; wall-clock on my machine: …).
+![width-2 layers on circles](figures/p1_layers_circles_w2.png)
+![heteroscedastic intervals](figures/p2_heteroscedastic.png)
+![approximation](figures/p3_approximation.png)
+![double descent](figures/p4_double_descent.png)
+![grokking](figures/p5_grokking.png)
 
 ## Credits
-Course: MITx Deep Learning (1x). Books: FCV (visionbook.mit.edu), UDL (udlbook.github.io). Papers are cited where
-used. Code: MIT license.
+
+Course: MITx Deep Learning (1x). Books: FCV (visionbook.mit.edu), UDL (udlbook.github.io). Papers are cited
+in the docstrings where used and in `docs/RESOURCES.md`. MIT license.

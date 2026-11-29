@@ -1,4 +1,4 @@
-"""Phase 3 checks: constructive universal approximation, depth separation, Fourier features."""
+"""Checks: constructive universal approximation, depth separation, Fourier features."""
 import numpy as np
 import pytest
 import torch
