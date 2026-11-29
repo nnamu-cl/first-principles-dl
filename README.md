@@ -11,11 +11,11 @@ No GPU needed. The longest experiment takes about 13 min on a 4-core AMD EPYC Ro
 
 | part | article | scripts | headline number (seed 0, this box) |
 |---|---|---|---|
-| 1 | [Width-2 networks cannot untangle circles](https://namusanga.com/width-2-networks-cannot-untangle-circles/) | `p1_distribution_transformer.py`, `p1_perceptron.py` | width-2 tanh net 66.3% on circles, width 3 100%; Novikoff bound 2.8 to 47 times loose |
-| 2 | [Every loss is a likelihood](https://namusanga.com/every-loss-is-a-likelihood/) | `p2_losses_mle.py`, `p2_erm_risk.py` | same test MSE (0.117); 90% coverage on the noisy half 82.3% (MSE) vs 90.4% (NLL) |
-| 3 | [Representable is not learnable](https://namusanga.com/representable-is-not-learnable/) | `p3_approximation.py` | 31 hand-set params represent 32 pieces; GD with 193 params found 1 (deep) and 10 (shallow) |
-| 4 | [Double descent and memorization on a laptop](https://namusanga.com/double-descent-and-memorization-on-a-laptop/) | `p4_bias_variance.py`, `p4_double_descent.py`, `p4_random_labels.py` | test MSE 0.62 to 737 at p = n to 1.56 (synthetic); 0.047 to 130 to 0.026 (MNIST) |
-| 5 | [Grokking on a laptop](https://namusanga.com/grokking-on-a-laptop/) | `p5_grokking.py`, `p5_regularizers.py` | memorised at step 100, generalised at step 4000 with weight decay 1.0; with weight decay 0 test accuracy never left zero in 8000 steps |
+| 1 | [Width-2 networks cannot untangle circles](https://namusanga.com/blog/width-2-networks-cannot-untangle-circles/) | `p1_distribution_transformer.py`, `p1_perceptron.py` | width-2 tanh net 66.3% on circles, width 3 100%; Novikoff bound 2.8 to 47 times loose |
+| 2 | [Every loss is a likelihood](https://namusanga.com/blog/every-loss-is-a-likelihood/) | `p2_losses_mle.py`, `p2_erm_risk.py` | same test MSE (0.117); 90% coverage on the noisy half 82.3% (MSE) vs 90.4% (NLL) |
+| 3 | [Representable is not learnable](https://namusanga.com/blog/representable-is-not-learnable/) | `p3_approximation.py` | 31 hand-set params represent 32 pieces; GD with 193 params found 1 (deep) and 10 (shallow) |
+| 4 | [Double descent and memorization on a laptop](https://namusanga.com/blog/double-descent-and-memorization-on-a-laptop/) | `p4_bias_variance.py`, `p4_double_descent.py`, `p4_random_labels.py` | test MSE 0.62 to 737 at p = n to 1.56 (synthetic); 0.047 to 130 to 0.026 (MNIST) |
+| 5 | [Grokking on a laptop](https://namusanga.com/blog/grokking-on-a-laptop/) | `p5_grokking.py`, `p5_regularizers.py` | memorised at step 100, generalised at step 4000 with weight decay 1.0; with weight decay 0 test accuracy never left zero in 8000 steps |
 
 Every number in the articles comes from a JSON file in `figures/`, written by the script next to it.
 
